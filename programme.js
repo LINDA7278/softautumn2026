@@ -253,13 +253,13 @@ async function loadGigs() {
         retryButton.hidden = false;
 
     } finally {
-        loading = false;
+    loading = false;
 
-        showMore.hidden = !nextCursor;
-        showMore.disabled = failed;
+    renderGigs();
 
-        renderGigs();
-    }
+    showMore.hidden = !nextCursor;
+    showMore.disabled = failed || !nextCursor;
+}
 }
 
 // Stage filter buttons
