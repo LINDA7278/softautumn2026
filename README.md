@@ -132,3 +132,73 @@ For local development, open the project using a local web server, such as Live S
 ## AI Usage
 
 AI assistance is documented in `ai-log.md`.
+## E5 – React and TypeScript
+ 
+The festival programme has been rebuilt using React,
+
+TypeScript, Vite and React Router.
+ 
+### E5 Features
+ 
+- Reusable components with typed props.
+
+- Typed API data using customer number 3.
+
+- Loading, error, empty and data states.
+
+- Stage filtering and pagination.
+
+- Persistent starred gigs using LocalStorage.
+
+- Individual gig detail pages.
+
+- HashRouter navigation and a 404 view.
+
+- Original festival styling reused.
+
+- GitHub Actions deployment configuration.
+ 
+### React Programme URL
+ 
+https://linda7278.github.io/softautumn2026/listing/
+ 
+### React Project Structure
+ 
+- `app/src/App.tsx` – Programme and routing.
+
+- `app/src/api.ts` – Typed API requests.
+
+- `app/src/GigDetails.tsx` – Individual gig details.
+
+- `app/src/main.tsx` – React entry point.
+
+- `app/src/style.css` – Festival styling.
+
+- `app/vite.config.ts` – Build configuration.
+
+- `.github/workflows/deploy.yml` – Deployment workflow.
+
+- `react.md` – Vanilla JavaScript and React comparison.
+ 
+### Running React Locally
+ 
+From the project directory:
+ 
+    cd app
+
+    npm install
+
+    npm run dev
+ 
+To create a production build:
+ 
+    npm run build
+ 
+The original HTML and JavaScript programme is retained
+
+in listing.html.
+ 
+The React and vanilla JavaScript comparison is
+
+documented in react.md.
+ 

@@ -1,0 +1,5 @@
+- name: Put the site together
+        run: |
+          mkdir -p _site
+          rsync -a --exclude app --exclude .github --exclude .git --exclude _site ./ _site/
+          cp -r app/dist _site/listing
