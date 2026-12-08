@@ -12,22 +12,106 @@
 <nav>
 <a href="index.html">Home</a>
 <a href="about.html">About</a>
-<a href="listing/">Programme</a>
+<a href="listing.html">Programme</a>
 <a href="contact.html">Contact</a>
 </nav>
 </header>
- 
-    <main>
+<main>
+<section id="promo" aria-live="polite"></section>
 <h2>Make Summer Louder!</h2>
 <p>Welcome to Pohjanpiha Festival in Alavus, Finland.</p>
 <p>Enjoy two days of music, three stages and around 30 artists.</p>
- 
-        <p><a href="listing/">Explore the Programme</a></p>
+<p><a href="listing.html">Explore the Programme</a></p>
 </main>
- 
-    <footer>
+<footer>
 <p>© Pohjanpiha Festival</p>
 </footer>
+<script>
+
+        async function loadPromo() {
+
+            const promo = document.getElementById("promo");
+
+            try {
+
+                const response = await fetch(
+
+                    "https://vectorsigma.org/briefer/api/v1/promo?customer=3"
+
+                );
+
+                if (!response.ok) {
+
+                    throw new Error("Campaign unavailable");
+
+                }
+
+                const campaign = await response.json();
+
+                const storageKey = "promo-" + campaign.id;
+
+                const revealed = localStorage.getItem(storageKey) === "true";
+
+                promo.replaceChildren();
+
+                if (campaign.title) {
+
+                    const heading = document.createElement("h2");
+
+                    heading.textContent = campaign.title;
+
+                    promo.appendChild(heading);
+
+                }
+
+                const text = document.createElement("p");
+
+                text.textContent = campaign.text;
+
+                promo.appendChild(text);
+
+                if (revealed) {
+
+                    const code = document.createElement("p");
+
+                    code.textContent = campaign.code;
+
+                    promo.appendChild(code);
+
+                } else {
+
+                    const button = document.createElement("button");
+
+                    button.textContent = "Show campaign code";
+
+                    button.addEventListener("click", function () {
+
+                        localStorage.setItem(storageKey, "true");
+
+                        const code = document.createElement("p");
+
+                        code.textContent = campaign.code;
+
+                        promo.appendChild(code);
+
+                        button.remove();
+
+                    });
+
+                    promo.appendChild(button);
+
+                }
+
+            } catch (error) {
+
+                promo.replaceChildren();
+
+            }
+
+        }
+
+        loadPromo();
+</script>
 </body>
 </html>
  

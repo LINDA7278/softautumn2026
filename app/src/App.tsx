@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect, useState } from 'react'
 import { Routes, Route, Link, NavLink } from 'react-router'
 import { getGigs } from './api'
@@ -303,3 +304,16 @@ function App() {
 }
  
 export default App
+=======
+function App() {
+  return (
+<main>
+<h1>Pohjanpiha Festival</h1>
+<h2>Festival Programme</h2>
+<p>Explore the festival gigs.</p>
+</main>
+  )
+}
+ 
+export default App
+>>>>>>> 89d687a (Add campaign feature to homepage)
