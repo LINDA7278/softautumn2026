@@ -21,9 +21,14 @@ export interface GigResponse {
 }
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, public readonly retryAfter: number | null) {
+  readonly status: number
+  readonly retryAfter: number | null
+
+  constructor(status: number, retryAfter: number | null) {
     super(`HTTP ${status}`)
     this.name = 'ApiError'
+    this.status = status
+    this.retryAfter = retryAfter
   }
 }
 
