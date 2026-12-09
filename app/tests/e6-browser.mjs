@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
-const base = 'http://127.0.0.1:4173/'
+const root = 'http://127.0.0.1:4173/'
+const base = root + 'listing/'
 for (let i = 0; i < 50; i++) {
   try {
     if ((await fetch(base)).ok) break
@@ -65,6 +66,7 @@ try {
   await count(30)
   assert.equal(requests.length, before, 'fresh list → detail → list should use cache')
   await page.getByRole('button', { name: 'Star Artist 1', exact: true }).click()
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('starred-gigs') || '[]').includes('g1'))
   await page.reload()
   await count(5)
   await page.getByRole('checkbox', { name: 'Show only starred gigs' }).check()
@@ -99,7 +101,37 @@ try {
   await page.reload()
   await status('Unable to load the programme')
   assert.equal(requests.length, 4)
-  console.log('PASS: paging, filters, stars, cache, routes, empty, loading, 429 and 500 recovery.')
+  mode = 'normal'
+  await page.goto(base + '#/item/missing')
+  await page.getByRole('alert').filter({ hasText: '404 — Gig not found.' }).waitFor()
+
+  // Test the retained campaign and original HTML pages in the deployed folder layout.
+  await page.route('https://vectorsigma.org/briefer/api/v1/promo**', route =>
+    response(route, 200, { id: 'test-campaign', title: 'Test campaign', text: 'Festival campaign', code: 'TEST-2027' }))
+  await page.route('https://vectorsigma.org/briefer/api/v1/customer**', route =>
+    response(route, 200, { company: 'Pohjanpiha Festival', type: 'Summer festival', town: 'Alavus',
+      address: 'Festival address', contact: 'Festival contact', dates: ['2027-07-16', '2027-07-17'] }))
+  await page.goto(root)
+  await page.getByRole('heading', { name: 'Test campaign' }).waitFor()
+  await page.getByRole('button', { name: 'Show campaign code' }).click()
+  await page.getByText('TEST-2027', { exact: true }).waitFor()
+  await page.reload()
+  await page.getByText('TEST-2027', { exact: true }).waitFor()
+  await page.getByRole('link', { name: 'Programme', exact: true }).click()
+  await page.waitForURL(base + '**')
+  await count(5)
+  await page.getByRole('link', { name: 'About', exact: true }).click()
+  await page.locator('#customer-details').getByText(/Festival address/).waitFor()
+  await page.getByRole('link', { name: 'Contact', exact: true }).click()
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await page.locator('#name-error').filter({ hasText: 'Please enter your name.' }).waitFor()
+  await page.goto(root + 'listing.html')
+  await count(5)
+  for (let n = 10; n <= 30; n += 5) {
+    await page.getByRole('button', { name: 'Show more' }).click()
+    await count(n)
+  }
+  console.log('PASS: paging, filters, stars, cache, routes, empty, loading, 429, 500, campaign, navigation, customer data, contact validation and legacy paging.')
 } finally {
   await browser.close()
 }
