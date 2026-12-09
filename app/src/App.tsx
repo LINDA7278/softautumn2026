@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, Link, NavLink } from 'react-router'
-import { getGigs } from './api'
+import { errorMessage, useProgramme } from './queries'
 import type { Gig } from './api'
 import GigDetails from './GigDetails'
  
@@ -66,51 +66,15 @@ function GigCard({ gig, starred, onStar }: GigCardProps) {
 }
  
 function App() {
-  const [gigs, setGigs] = useState<Gig[]>([])
   const [stage, setStage] = useState('all')
   const [starred, setStarred] = useState<string[]>(readStars)
   const [starredOnly, setStarredOnly] = useState(false)
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [retryKey, setRetryKey] = useState(0)
- 
-  useEffect(() => {
-    const controller = new AbortController()
- 
-    async function loadProgramme() {
-      setLoading(true)
-      setError('')
- 
-      try {
-        const data = await getGigs(null, controller.signal)
- 
-        if (!Array.isArray(data.items)) {
-          throw new Error('Invalid programme data')
-        }
- 
-        if (!controller.signal.aborted) {
-          setGigs(data.items)
-          setTotal(data.total)
-          setNextCursor(data.next || null)
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setError('Unable to load the programme. Please try again.')
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
- 
-    void loadProgramme()
- 
-    return () => controller.abort()
-  }, [retryKey])
- 
+  const q = useProgramme()
+  const gigs = q.data?.pages.flatMap(page => page.items) ?? []
+  const total = q.data?.pages[0]?.total ?? gigs.length
+  const loading = q.isPending || q.isFetchingNextPage
+  const error = q.isError ? errorMessage(q.error) : ''
+
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -130,37 +94,15 @@ function App() {
     )
   }
  
-  async function loadMore() {
-    if (!nextCursor || loading) return
- 
-    setLoading(true)
-    setError('')
- 
-    try {
-      const data = await getGigs(nextCursor)
- 
-      if (!Array.isArray(data.items)) {
-        throw new Error('Invalid programme data')
-      }
- 
-      setGigs(previous => [...previous, ...data.items])
-      setTotal(data.total)
-      setNextCursor(data.next || null)
-    } catch {
-      setError('Unable to load more gigs. Please try again.')
-    } finally {
-      setLoading(false)
-    }
+  function loadMore() {
+    if (q.hasNextPage && !q.isFetching) void q.fetchNextPage()
   }
- 
+
   function retry() {
-    if (gigs.length > 0 && nextCursor) {
-      void loadMore()
-    } else {
-      setRetryKey(previous => previous + 1)
-    }
+    if (q.isFetchNextPageError) void q.fetchNextPage()
+    else void q.refetch()
   }
- 
+
   const filteredGigs = gigs.filter(gig => {
     const matchesStage =
       stage === 'all' || gig.stage === stage
@@ -229,13 +171,13 @@ function App() {
  
               <p id="programme-status" role="status">
                 {loading
-                  ? 'Loading programme...'
+                  ? (q.failureCount > 0 ? `Busy. Trying again (${q.failureCount}/3)…` : 'Loading programme...')
                   : error
                     ? error
                     : gigs.length === 0
                       ? 'No gigs available.'
                       : filteredGigs.length === 0
-                        ? 'No matching gigs found.'
+                        ? (q.hasNextPage ? 'No matching gigs loaded. Select Show more.' : 'No matching gigs found.')
                         : `Showing ${filteredGigs.length} matching gigs. ${gigs.length} of ${total} gigs loaded.`}
 </p>
  
@@ -253,12 +195,12 @@ function App() {
                 ))}
 </ul>
  
-              {nextCursor && !error && (
+              {q.hasNextPage && !error && (
 <button
                   type="button"
                   id="show-more"
-                  disabled={loading}
-                  onClick={() => void loadMore()}
+                  disabled={q.isFetching}
+                  onClick={loadMore}
 >
                   {loading ? 'Loading...' : 'Show more'}
 </button>
@@ -268,7 +210,7 @@ function App() {
 <button
                   type="button"
                   id="retry-button"
-                  disabled={loading}
+                  disabled={q.isFetching}
                   onClick={retry}
 >
                   Try again
