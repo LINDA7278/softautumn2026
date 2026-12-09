@@ -30,4 +30,12 @@
   Accessibility, 100 in Best Practices and 91 in SEO.
 
 - Final manual functionality verification is pending.
- 
+
+## E6 – TanStack Query implementation (09.12.2026)
+
+- **Tool used:** ChatGPT with the connected GitHub repository, authorized to edit and commit on a separate development branch, not main or assignment tags.
+- **Request:** Implement Lecture 11's TanStack Query requirements while preserving E1–E5 and the campaign feature, and prepare for the three peer tests described in Lecture 12.
+- **What AI produced:** A shared QueryClient, useInfiniteQuery for cursor pagination, useQuery for item detail with cached list data, typed ApiError and Retry-After handling, loading/error/empty states, and a branch-only automated browser test workflow.
+- **Review against Lecture 11:** The previous AI-written E5 version fetched in useEffect and kept server data, loading and error state in useState. E6 replaces these with the v5 object syntax and query cache; useEffect remains only for localStorage UI persistence. Retry logic now lives in the QueryClient, not a second retry loop in fetch.
+- **Repository repair:** Four files had unresolved merge markers after the campaign change. The working E5 versions were restored before migration; the campaign implementation was kept. The initial CI run installed dependencies but reported TS1294 for parameter properties in ApiError. Explicit class fields fixed this without disabling TypeScript checks.
+- **Verification:** Automated checks are recorded in the branch's GitHub Actions runs. The tests use mocked API responses; live deployment and the course checker have not been verified for E6. Peer testing requires the student's genuine observations and is not yet complete.
