@@ -1,0 +1,38 @@
+name: Finalize E6 submission
+on:
+  push:
+    branches: [e6-submission-tag]
+    paths: ['.github/workflows/e6-submit.yml']
+permissions:
+  contents: write
+jobs:
+  verify-and-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: a1c5c97b4720bd0e475b01171d61861b4420f233
+          fetch-depth: 0
+      - name: Verify published E6 programme
+        run: |
+          set -eu
+          base=https://linda7278.github.io/softautumn2026/listing/
+          curl -fsSL --retry 5 --retry-delay 3 "$base" -o /tmp/e6-page.html
+          grep -F 'assets/index-BZfJ2FiR.js' /tmp/e6-page.html
+          curl -fsSL --retry 3 "${base}assets/index-BZfJ2FiR.js" -o /tmp/e6-programme.js
+          test -s /tmp/e6-programme.js
+      - name: Create immutable E6 tag on deployed commit
+        run: |
+          set -eu
+          target=a1c5c97b4720bd0e475b01171d61861b4420f233
+          test "$(git rev-parse HEAD)" = "$target"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$target"
+          existing=$(git ls-remote origin refs/tags/e6 | cut -f1)
+          if [ -n "$existing" ]; then
+            test "$existing" = "$target"
+          else
+            git tag e6 "$target"
+            git push origin refs/tags/e6
+          fi
+          test "$(git ls-remote origin refs/tags/e6 | cut -f1)" = "$target"
+          echo "Verified e6 tag at $target"
