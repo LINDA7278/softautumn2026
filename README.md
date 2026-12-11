@@ -201,4 +201,16 @@ in listing.html.
 The React and vanilla JavaScript comparison is
 
 documented in react.md.
- 
+
+## E6 – TanStack Query
+
+The React programme uses TanStack Query v5 for server state, instead of fetching in effects. UI state (stage selection and starred IDs) remains in React, with starred IDs persisted in localStorage.
+
+- `app/src/queries.ts`: one QueryClient, customer-specific query keys, 60-second stale time, infinite cursor queries and cached detail data.
+- `app/src/api.ts`: typed API responses and ApiError with HTTP status and Retry-After (seconds or HTTP date).
+- HTTP 429 and 5xx retry at most three times after the first request. Retry-After takes precedence over exponential backoff; other HTTP errors are not automatically retried.
+- The listing retains loading, error, empty and data states, Show more, stage filters and favourites. A fresh list → item → list visit reuses cached data. A direct detail URL can fetch the individual gig if it is not cached.
+- `app/tests/e6-browser.mjs`: automated browser checks with deterministic mocked API responses. The separate `e6-check.yml` workflow installs dependencies, builds and runs these checks without deploying the development branch.
+- The existing campaign homepage and original vanilla JavaScript listing are retained.
+
+Peer usability tests are a separate part of E6. The three reports will be written from actual first-time observations under `peer/<code>.md`; no results are assumed or fabricated. See `peer/README.md` for the testing procedure.

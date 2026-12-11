@@ -1,0 +1,40 @@
+name: Check React programme
+on:
+  push:
+    branches: [e6-development]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Check unresolved conflicts
+        run: |
+          if git grep -n -E '^(<<<<<<< |>>>>>>> )' -- '*.ts' '*.tsx' '*.json' '*.html' '*.js' '*.css' '*.yml'; then
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test assembled website and caching
+        run: |
+          site=$(mktemp -d)
+          rsync -a --exclude app --exclude .github --exclude .git --exclude _site ../ "$site/"
+          cp -r dist "$site/listing"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$site" > /tmp/e6-preview.log 2>&1 &
+          node tests/e6-browser.mjs
