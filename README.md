@@ -214,3 +214,7 @@ The React programme uses TanStack Query v5 for server state, instead of fetching
 - The existing campaign homepage and original vanilla JavaScript listing are retained.
 
 Peer usability tests are a separate part of E6. The three reports will be written from actual first-time observations under `peer/<code>.md`; no results are assumed or fabricated. See `peer/README.md` for the testing procedure.
+
+## Final project handover
+
+See [handover.md](handover.md) for all three peer findings, decisions and commit links. Ticket information is discoverable from Home and both programme listings. The contact form clearly prepares a question locally without sending it. Navigation uses the same title-above-menu order at all viewport widths. The published React programme retains the client-requested starred gigs and localStorage persistence; the original listing remains available. The final branch regression workflow covers the new changes and earlier features.
