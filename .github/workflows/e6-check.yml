@@ -1,7 +1,7 @@
 name: Check React programme
 on:
   push:
-    branches: [e6-development]
+    branches: [e6-development, final-development]
   pull_request:
     branches: [main]
   workflow_dispatch:
