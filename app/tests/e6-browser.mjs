@@ -123,15 +123,58 @@ try {
   await page.getByRole('link', { name: 'About', exact: true }).click()
   await page.locator('#customer-details').getByText(/Festival address/).waitFor()
   await page.getByRole('link', { name: 'Contact', exact: true }).click()
-  await page.getByRole('button', { name: 'Submit' }).click()
+  await page.getByRole('button', { name: 'Prepare question' }).click()
   await page.locator('#name-error').filter({ hasText: 'Please enter your name.' }).waitFor()
+  await page.locator('#name').fill('Test Customer')
+  await page.locator('#email').fill('not-an-email')
+  await page.locator('#question').fill('Where is accessible parking?')
+  await page.getByRole('button', { name: 'Prepare question' }).click()
+  await page.locator('#email-error').filter({ hasText: 'Please enter a valid email address' }).waitFor()
+  await page.locator('#email').fill('test@example.com')
+  await page.getByRole('button', { name: 'Prepare question' }).click()
+  await page.locator('#message').filter({ hasText: 'no message was sent to the festival' }).waitFor()
+  assert.equal(await page.locator('#name').inputValue(), '')
+  assert.equal(await page.evaluate(() => localStorage.getItem('pohjanpiha-contact-draft')), null)
+  assert.equal(new URL(page.url()).search, '')
+
+  // Ticket links and fallback from all programme entry points.
+  for (const url of [root, base, root + 'listing.html']) {
+    await page.goto(url)
+    await page.getByRole('link', { name: 'Ticket prices and availability' }).click()
+    await page.waitForURL('**/about.html#tickets')
+    await page.locator('#ticket-info').filter({ hasText: 'No verified ticket seller' }).waitFor()
+  }
+  await page.unroute('https://vectorsigma.org/briefer/api/v1/customer**')
+  await page.route('https://vectorsigma.org/briefer/api/v1/customer**', route =>
+    response(route, 200, { company: 'Pohjanpiha Festival', tickets: 'https://tickets.test/festival' }))
+  await page.reload()
+  const ticket = page.getByRole('link', { name: 'Visit ticket partner — check prices and availability' })
+  await ticket.waitFor()
+  assert.equal(await ticket.getAttribute('href'), 'https://tickets.test/festival')
+
+  // Navigation stays below the title and fits at all tested widths.
+  for (const width of [320, 375, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const url of [root, root + 'about.html', root + 'contact.html', root + 'listing.html', base]) {
+      await page.goto(url)
+      await page.locator('header nav').waitFor()
+      const layout = await page.evaluate(() => {
+        const h = document.querySelector('header h1').getBoundingClientRect()
+        const n = document.querySelector('header nav').getBoundingClientRect()
+        return { below: n.top >= h.bottom - 1, fits: document.documentElement.scrollWidth <= innerWidth }
+      })
+      assert.ok(layout.below, 'navigation must stay below title: ' + url)
+      assert.ok(layout.fits, 'no horizontal overflow: ' + url + ' at ' + width)
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(root + 'listing.html')
   await count(5)
   for (let n = 10; n <= 30; n += 5) {
     await page.getByRole('button', { name: 'Show more' }).click()
     await count(n)
   }
-  console.log('PASS: paging, filters, stars, cache, routes, empty, loading, 429, 500, campaign, navigation, customer data, contact validation and legacy paging.')
+  console.log('PASS: paging, filters, stars, cache, routes, empty, loading, 429, 500, campaign, navigation, customer data, contact validation, ticket links, contact clarity, responsive navigation and legacy paging.')
 } finally {
   await browser.close()
 }
