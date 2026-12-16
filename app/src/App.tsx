@@ -138,6 +138,8 @@ function App() {
                 Star your favourite gigs to create your own programme.
 </p>
  
+              <p><a href="../about.html#tickets">Ticket prices and availability</a> — check the ticket information before planning your visit.</p>
+
               <div
                 className="filter-controls"
                 role="group"
