@@ -39,3 +39,10 @@
 - **Review against Lecture 11:** The previous AI-written E5 version fetched in useEffect and kept server data, loading and error state in useState. E6 replaces these with the v5 object syntax and query cache; useEffect remains only for localStorage UI persistence. Retry logic now lives in the QueryClient, not a second retry loop in fetch.
 - **Repository repair:** Four files had unresolved merge markers after the campaign change. The working E5 versions were restored before migration; the campaign implementation was kept. The initial CI run installed dependencies but reported TS1294 for parameter properties in ApiError. Explicit class fields fixed this without disabling TypeScript checks.
 - **Verification:** Automated checks are recorded in the branch's GitHub Actions runs. The tests use mocked API responses; live deployment and the course checker have not been verified for E6. Peer testing requires the student's genuine observations and is not yet complete.
+
+## Final project improvements (16.12.2026)
+
+- **Tool:** ChatGPT with authorized GitHub write access on final-development only.
+- **Request:** Address the three findings from the actual Moodle peer report etfivczwcq, preserve E1–E6 and live tags, document changes and run regression tests.
+- **AI implementation:** Dedicated ticket information and links without invented prices or availability; reject known example ticket URLs; explicit client-side contact form description and confirmation; consistent responsive header styling; handover with individual commit references and expanded browser checks.
+- **Verification:** GitHub Actions runs the production build and controlled browser regression tests. No repeat human usability test or real ticket purchase was performed. The official E6 checker passed the E2–E6 checks, with the E1 mismatch waived by the teacher. Final publication requires student approval.

@@ -27,7 +27,8 @@
 <p>Pohjanpiha Festival takes place over two days in July in Alavus with three stages and around 30 artists.</p>
 </div>
  
-        <form id="form">
+        <p id="form-help">This is a demonstration form. Your draft is stored on this device while you type. Preparing a question checks your details but does not send anything to the festival. No email delivery service is connected.</p>
+        <form id="form" aria-describedby="form-help">
 <label for="name">Name:</label>
 <input type="text" id="name" name="name" aria-describedby="name-error" required>
 <p id="name-error" class="error"></p>
@@ -40,10 +41,11 @@
 <textarea id="question" name="question" aria-describedby="question-error" required minlength="5"></textarea>
 <p id="question-error" class="error"></p>
  
-            <button type="submit">Submit</button>
+            <button type="submit">Prepare question</button>
 </form>
  
         <p id="message" role="status"></p>
+<noscript><p>JavaScript is required to prepare a question. This demonstration cannot deliver messages. See the <a href="about.html">festival information</a> instead.</p></noscript>
 </main>
  
     <footer>

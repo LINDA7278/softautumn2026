@@ -6,6 +6,7 @@ import { getCustomer } from './api.js';
 const details = document.querySelector('#customer-details');
 const status = document.querySelector('#customer-status');
 const retryButton = document.querySelector('#customer-retry');
+const ticketInfo = document.querySelector('#ticket-info');
 
 // Format dates
 
@@ -47,6 +48,7 @@ async function loadCustomer() {
 
     retryButton.hidden = true;
     details.replaceChildren();
+    if (ticketInfo) ticketInfo.textContent = 'Ticket partner information is loading.';
 
     try {
         const customer = await getCustomer();
@@ -54,6 +56,7 @@ async function loadCustomer() {
         if (!customer || !customer.company) {
             status.textContent =
                 'No festival information is currently available.';
+            if (ticketInfo) ticketInfo.textContent = 'Ticket partner information is unavailable.';
             return;
         }
 
@@ -69,22 +72,22 @@ async function loadCustomer() {
 
         addDetail('Festival dates', dates);
 
-        // Ticket link
-
-        if (customer.tickets) {
-            const url = new URL(customer.tickets);
-
-            if (url.protocol === 'https:' ||
-                url.protocol === 'http:') {
-
-                const paragraph = document.createElement('p');
-                const link = document.createElement('a');
-
-                link.href = url.href;
-                link.textContent = 'Visit ticket partner';
-
-                paragraph.appendChild(link);
-                details.appendChild(paragraph);
+        // The API may supply a demonstration URL rather than a real seller.
+        if (ticketInfo) {
+            ticketInfo.textContent = 'No verified ticket seller is currently provided.';
+            if (typeof customer.tickets === 'string') {
+                try {
+                    const url = new URL(customer.tickets);
+                    const placeholder = /(^|\.)(example\.com|example\.org|example\.net|invalid|localhost)$/i.test(url.hostname);
+                    if (['https:', 'http:'].includes(url.protocol) && !placeholder) {
+                        const link = document.createElement('a');
+                        link.href = url.href;
+                        link.textContent = 'Visit ticket partner — check prices and availability';
+                        ticketInfo.replaceChildren(link);
+                    }
+                } catch {
+                    // Keep the honest fallback for an invalid URL.
+                }
             }
         }
 
@@ -97,6 +100,7 @@ async function loadCustomer() {
             'Unable to load festival information. Please try again.';
 
         retryButton.hidden = false;
+        if (ticketInfo) ticketInfo.textContent = 'Unable to load ticket partner information. Try again above.';
     }
 }
 

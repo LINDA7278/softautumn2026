@@ -214,7 +214,7 @@ if (contactForm) {
  
         if (statusMessage) {
 
-            statusMessage.textContent = 'Your question is ready! It has not been sent yet.';
+            statusMessage.textContent = 'Your question is ready. This is a demonstration only: no message was sent to the festival. Your local draft has been cleared.';
 
         }
  
